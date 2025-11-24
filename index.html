@@ -1,0 +1,346 @@
+import React, { useState } from 'react';
+import { 
+  TrendingUp, 
+  Users, 
+  Building2, 
+  AlertTriangle, 
+  Clock, 
+  Target, 
+  Info,
+  ChevronRight,
+  Activity
+} from 'lucide-react';
+import { 
+  LineChart, 
+  Line, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer,
+  ReferenceLine,
+  Label
+} from 'recharts';
+
+// --- Dados Extraídos do Documento ---
+
+const timelineData = [
+  {
+    year: '+5 Anos',
+    label: 'Curto Prazo',
+    title: 'Primeiros Resultados',
+    icon: <Activity className="w-6 h-6 text-blue-500" />,
+    description: 'Primeiros resultados visíveis de políticas integradas. Melhoria na qualidade de alguns serviços e atração de novos investimentos.',
+    bottleneck: 'Os eixos mais fracos ainda serão um gargalo significativo.',
+    color: 'bg-blue-50 border-blue-200'
+  },
+  {
+    year: '+10 Anos',
+    label: 'Médio Prazo',
+    title: 'Consolidação',
+    icon: <Building2 className="w-6 h-6 text-indigo-500" />,
+    description: 'Consolidação de um novo modelo de gestão. A cidade torna-se referência em algumas áreas com melhoria clara no bem-estar social.',
+    bottleneck: 'A integração entre os eixos se torna a chave do sucesso.',
+    color: 'bg-indigo-50 border-indigo-200'
+  },
+  {
+    year: '+20 Anos',
+    label: 'Longo Prazo',
+    title: 'Maturidade & Inovação',
+    icon: <TrendingUp className="w-6 h-6 text-green-500" />,
+    description: 'A cidade atinge um novo patamar de "maturidade", tornando-se um polo de inovação e qualidade de vida global.',
+    bottleneck: 'Condicionado ao tratamento das vulnerabilidades atuais.',
+    color: 'bg-green-50 border-green-200'
+  }
+];
+
+const matrixData = [
+  {
+    id: 'top-down',
+    title: 'Gestão Top-Down',
+    subtitle: 'Governo Forte / Comunidade Passiva',
+    desc: 'Governo é provedor, comunidade é "cliente". Eficiência na entrega, mas baixa inovação social.',
+    x: 20, // Baixa comunidade
+    y: 80, // Alto governo
+    color: 'bg-orange-100 border-orange-300 text-orange-900',
+    quadrant: 'top-left'
+  },
+  {
+    id: 'colaborativa',
+    title: 'Governança Colaborativa',
+    subtitle: 'Governo Forte / Comunidade Ativa',
+    desc: 'CENÁRIO IDEAL. Governo habilitador e comunidade cocriadora. Futuro construído em parceria (ODS).',
+    x: 80, // Alta comunidade
+    y: 80, // Alto governo
+    color: 'bg-green-100 border-green-300 text-green-900',
+    quadrant: 'top-right'
+  },
+  {
+    id: 'estagnacao',
+    title: 'Estagnação (Vulnerável)',
+    subtitle: 'Governo Fraco / Comunidade Passiva',
+    desc: 'Governo reativo e comunidade fragmentada. Cenário de inércia e risco sistêmico.',
+    x: 20, // Baixa comunidade
+    y: 20, // Baixo governo
+    color: 'bg-gray-100 border-gray-300 text-gray-900',
+    quadrant: 'bottom-left'
+  },
+  {
+    id: 'ativismo',
+    title: 'Ativismo (Auto-Org.)',
+    subtitle: 'Governo Fraco / Comunidade Ativa',
+    desc: 'Governo ausente, mas comunidade resiliente que se auto-organiza (ONGs, economia solidária).',
+    x: 80, // Alta comunidade
+    y: 20, // Baixo governo
+    color: 'bg-yellow-100 border-yellow-300 text-yellow-900',
+    quadrant: 'bottom-right'
+  }
+];
+
+// Dados simulados para o gráfico de linha de evolução
+const evolutionData = [
+  { ano: 'Atual', integracao: 30, inovacao: 20 },
+  { ano: '+5 Anos', integracao: 50, inovacao: 45 },
+  { ano: '+10 Anos', integracao: 75, inovacao: 65 },
+  { ano: '+20 Anos', integracao: 90, inovacao: 95 },
+];
+
+const DashboardForesight = () => {
+  const [activeHorizon, setActiveHorizon] = useState(0);
+  const [activeQuadrant, setActiveQuadrant] = useState('colaborativa');
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-slate-800">
+      
+      {/* Header */}
+      <header className="mb-10 text-center max-w-4xl mx-auto">
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold mb-4">
+          <Info size={16} /> Relatório Foresight Cidades
+        </div>
+        <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
+          Análise Estratégica de Futuros
+        </h1>
+        <p className="text-lg text-slate-600">
+          Futuro Provável: Transformação em Andamento e Ponto de Virada
+        </p>
+      </header>
+
+      {/* Seção 1: Horizontes Temporais */}
+      <section className="mb-16 max-w-6xl mx-auto">
+        <div className="flex items-center gap-3 mb-6">
+          <Clock className="text-blue-600" />
+          <h2 className="text-2xl font-bold text-slate-800">Implicações nos Horizontes</h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Coluna Esquerda: Navegação Timeline */}
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            {timelineData.map((item, index) => (
+              <button
+                key={index}
+                onClick={() => setActiveHorizon(index)}
+                className={`text-left p-4 rounded-xl border-2 transition-all duration-300 flex items-center justify-between group
+                  ${activeHorizon === index 
+                    ? 'border-blue-500 bg-white shadow-md scale-105' 
+                    : 'border-transparent bg-slate-100 hover:bg-slate-200 opacity-70 hover:opacity-100'}`}
+              >
+                <div>
+                  <span className={`text-xs font-bold uppercase tracking-wider ${activeHorizon === index ? 'text-blue-600' : 'text-slate-500'}`}>
+                    {item.label}
+                  </span>
+                  <h3 className="text-xl font-bold">{item.year}</h3>
+                </div>
+                <ChevronRight className={`transition-transform ${activeHorizon === index ? 'translate-x-1 text-blue-500' : 'text-slate-400'}`} />
+              </button>
+            ))}
+          </div>
+
+          {/* Coluna Direita: Detalhes do Horizonte */}
+          <div className="lg:col-span-8">
+            <div className={`h-full p-8 rounded-2xl border ${timelineData[activeHorizon].color} bg-white shadow-sm transition-all duration-500`}>
+              <div className="flex items-start justify-between mb-6">
+                <div>
+                  <h3 className="text-3xl font-bold text-slate-900 mb-2">
+                    {timelineData[activeHorizon].title}
+                  </h3>
+                  <div className="h-1 w-20 bg-blue-500 rounded-full"></div>
+                </div>
+                <div className="p-3 bg-white rounded-full shadow-sm">
+                  {timelineData[activeHorizon].icon}
+                </div>
+              </div>
+              
+              <p className="text-lg text-slate-700 leading-relaxed mb-6">
+                {timelineData[activeHorizon].description}
+              </p>
+
+              <div className="flex items-start gap-3 p-4 bg-orange-50 text-orange-800 rounded-lg border border-orange-100">
+                <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-1" />
+                <div>
+                  <span className="font-bold block text-sm uppercase mb-1">Ponto de Atenção</span>
+                  <p className="text-sm">{timelineData[activeHorizon].bottleneck}</p>
+                </div>
+              </div>
+
+              {/* Gráfico de Evolução Simplificado */}
+              <div className="mt-8 h-48 w-full">
+                <p className="text-xs text-slate-400 mb-2 font-semibold uppercase text-center">Projeção de Maturidade e Integração</p>
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={evolutionData}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="ano" hide />
+                    <Tooltip />
+                    <Line 
+                      type="monotone" 
+                      dataKey="integracao" 
+                      name="Nível de Integração" 
+                      stroke="#3b82f6" 
+                      strokeWidth={3} 
+                      dot={{r: 4}}
+                      activeDot={{r: 6}}
+                    />
+                     <Line 
+                      type="monotone" 
+                      dataKey="inovacao" 
+                      name="Inovação Social" 
+                      stroke="#10b981" 
+                      strokeWidth={3} 
+                      strokeDasharray="5 5"
+                    />
+                    {/* Linha de referência para mostrar o ponto atual */}
+                    <ReferenceLine x={timelineData[activeHorizon].year} stroke="orange" label="Foco Atual" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Seção 2: Matriz de Agência */}
+      <section className="mb-16 max-w-5xl mx-auto">
+        <div className="flex items-center gap-3 mb-8 justify-center">
+          <Users className="text-indigo-600" />
+          <h2 className="text-2xl font-bold text-slate-800 text-center">Matriz de Agência: Governo x Comunidade</h2>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          
+          {/* Visualização da Matriz */}
+          <div className="relative aspect-square w-full max-w-md mx-auto bg-white rounded-xl shadow-lg border border-slate-200 p-8">
+            {/* Eixos */}
+            <div className="absolute left-2 top-1/2 -translate-y-1/2 -rotate-90 text-xs font-bold text-slate-400 tracking-widest text-center w-full pointer-events-none">
+              CAPACIDADE DE AÇÃO DO GOVERNO
+            </div>
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-400 tracking-widest pointer-events-none">
+              ENGAJAMENTO DA COMUNIDADE
+            </div>
+
+            {/* Grid 2x2 */}
+            <div className="grid grid-cols-2 grid-rows-2 h-full gap-2">
+              {/* Top Left */}
+              <button 
+                onClick={() => setActiveQuadrant('top-down')}
+                className={`rounded-lg p-2 flex items-center justify-center text-center transition-all
+                  ${activeQuadrant === 'top-down' ? 'ring-4 ring-orange-200 bg-orange-50 scale-105 z-10' : 'bg-slate-50 hover:bg-slate-100'}
+                `}
+              >
+                <span className="font-bold text-sm text-slate-700">Gestão<br/>Top-Down</span>
+              </button>
+
+              {/* Top Right (Target) */}
+              <button 
+                onClick={() => setActiveQuadrant('colaborativa')}
+                className={`rounded-lg p-2 flex flex-col items-center justify-center text-center transition-all relative
+                  ${activeQuadrant === 'colaborativa' ? 'ring-4 ring-green-200 bg-green-50 scale-105 z-10' : 'bg-slate-50 hover:bg-slate-100'}
+                `}
+              >
+                <Target className="w-4 h-4 text-green-500 absolute top-2 right-2 opacity-50" />
+                <span className="font-bold text-sm text-green-800">Governança<br/>Colaborativa</span>
+              </button>
+
+              {/* Bottom Left */}
+              <button 
+                onClick={() => setActiveQuadrant('estagnacao')}
+                className={`rounded-lg p-2 flex items-center justify-center text-center transition-all
+                  ${activeQuadrant === 'estagnacao' ? 'ring-4 ring-gray-200 bg-gray-100 scale-105 z-10' : 'bg-slate-50 hover:bg-slate-100'}
+                `}
+              >
+                <span className="font-bold text-sm text-slate-500">Estagnação<br/>(Vulnerável)</span>
+              </button>
+
+              {/* Bottom Right */}
+              <button 
+                onClick={() => setActiveQuadrant('ativismo')}
+                className={`rounded-lg p-2 flex items-center justify-center text-center transition-all
+                  ${activeQuadrant === 'ativismo' ? 'ring-4 ring-yellow-200 bg-yellow-50 scale-105 z-10' : 'bg-slate-50 hover:bg-slate-100'}
+                `}
+              >
+                <span className="font-bold text-sm text-slate-700">Ativismo<br/>(Auto-Org.)</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Painel de Detalhes da Matriz */}
+          <div className="h-full flex flex-col justify-center">
+            {matrixData.map((item) => (
+               activeQuadrant === item.id && (
+                <div key={item.id} className={`p-6 rounded-xl border-l-4 shadow-sm animate-fade-in ${item.color.replace('text-', 'border-').split(' ')[1]} bg-white`}>
+                  <div className="mb-4">
+                    <span className="text-xs font-bold uppercase tracking-wider opacity-70">Cenário Selecionado</span>
+                    <h3 className="text-2xl font-bold mt-1">{item.title}</h3>
+                    <p className="font-medium opacity-80 mt-1">{item.subtitle}</p>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <p className="leading-relaxed">
+                      {item.desc}
+                    </p>
+                    
+                    {item.id === 'colaborativa' && (
+                      <div className="mt-4 p-3 bg-green-100 rounded text-green-800 text-sm font-semibold flex items-center gap-2">
+                        <TrendingUp size={16} />
+                        Objetivo estratégico para o futuro sustentável.
+                      </div>
+                    )}
+                     {item.id === 'estagnacao' && (
+                      <div className="mt-4 p-3 bg-red-100 rounded text-red-800 text-sm font-semibold flex items-center gap-2">
+                        <AlertTriangle size={16} />
+                        Risco sistêmico elevado.
+                      </div>
+                    )}
+                  </div>
+                </div>
+               )
+            ))}
+            <p className="text-sm text-slate-400 mt-6 text-center italic">
+              Clique nos quadrantes da matriz para ver detalhes.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer / Legendas */}
+      <footer className="max-w-4xl mx-auto pt-8 border-t border-slate-200 text-center text-slate-500 text-sm">
+        <p className="mb-2"><strong>Fonte:</strong> Relatório Foresight Cidades - Análise Estratégica de Futuros.</p>
+        <div className="flex justify-center gap-4 flex-wrap">
+          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-blue-500"></span> Projeção Otimista</span>
+          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-green-500"></span> Inovação Social</span>
+          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-orange-400"></span> Pontos de Atenção</span>
+        </div>
+      </footer>
+
+      <style>{`
+        @keyframes fade-in {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+          animation: fade-in 0.3s ease-out forwards;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default DashboardForesight;
